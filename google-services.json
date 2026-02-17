@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "120033548112",
+    "project_id": "kawerify-tech-store",
+    "storage_bucket": "kawerify-tech-store.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:120033548112:android:67c5ab2f2b4b8c67a27e55",
+        "android_client_info": {
+          "package_name": "com.kawerifytech.store"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "120033548112-s22f7f5ntdtrv3g3l6bvefcge99igjod.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQsRhPg6H4yj-MBb_B2LcULmOLkbqd7os"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "120033548112-s22f7f5ntdtrv3g3l6bvefcge99igjod.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

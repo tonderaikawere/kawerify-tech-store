@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminEmailAllowlisted() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email));
+    }
+
+    function isAdminInAllowlistDoc() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/admins/allowlist)
+        && request.auth.token.email in get(/databases/$(database)/documents/admins/allowlist).data.emails;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || isAdminEmailAllowlisted()
+        || isAdminInAllowlistDoc()
+      );
+    }
+
+    match /admins/{uid} {
+      allow read: if (
+        (isSignedIn() && request.auth.uid == uid)
+        || (isSignedIn() && uid == "allowlist")
+        || (isSignedIn() && request.auth.token.email != null && request.auth.token.email == uid)
+        || (isSignedIn() && request.auth.token.email != null && resource.data.email == request.auth.token.email)
+        || isAdmin()
+      );
+      allow write: if isAdmin();
+    }
+
+    match /adminEmails/{emailId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /clients/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
